@@ -86,7 +86,7 @@ a.dial.off{background:#9aa9a1;pointer-events:none}
     <b id="listTitle"></b>
     <div class="muted" id="listSub"></div>
     <div class="legend"><i style="background:#1a8f5c">Present</i><i style="background:#c62828">Absent</i><i style="background:#e08a00">Late</i><i style="background:#1c6ea4">Excused</i></div>
-    <div class="muted">Everyone is <b>Present</b> by default. Tap a student to change: Present &rarr; Absent &rarr; Late &rarr; Excused &rarr; Present. For an absent or late student, tap the green phone icon to call the parent and record the call.</div>
+    <div class="muted">Everyone is <b>Present</b> by default. Tap a student to change: Present &rarr; Absent &rarr; Late &rarr; Excused &rarr; Present. For an absent, late or excused student, tap the green phone icon to call the parent and record the call.</div>
   </div>
   <div id="students"></div>
 </div>
@@ -202,7 +202,7 @@ function render(){
     var m=S.marks[s[0]]||'P',d=document.createElement('div');d.className='row '+m;d.setAttribute('data-adm',s[0]);
     d.innerHTML='<span class="n">'+(i+1)+'</span><span class="nm"></span><span class="st">'+SO[m]+'</span>';
     d.children[1].textContent=s[1];
-    if(m==='A'||m==='L'){var cb=document.createElement('button'),done=!!S.calls[s[0]];cb.className='call'+(done?' done':'');cb.innerHTML=done?CHECK:PHONE;cb.setAttribute('aria-label','Call the parent');
+    if(m==='A'||m==='L'||m==='E'){var cb=document.createElement('button'),done=!!S.calls[s[0]];cb.className='call'+(done?' done':'');cb.innerHTML=done?CHECK:PHONE;cb.setAttribute('aria-label','Call the parent');
       cb.onclick=function(ev){ev.stopPropagation();UI.last=s[0];openCall(s)};d.appendChild(cb)}
     d.onclick=function(){var cur=S.marks[s[0]]||'P',nx=ST[(ST.indexOf(cur)+1)%4];if(nx==='P')delete S.marks[s[0]];else S.marks[s[0]]=nx;UI.last=s[0];save();render();persistUI()};
     box.appendChild(d)});
@@ -215,7 +215,7 @@ function clean(t){return String(t||'').replace(/[|\r\n]+/g,' ').trim()}
 function message(){
   var list=S.roster.classes[S.cls]||[],g={P:[],A:[],L:[],E:[]},calls=[];
   list.forEach(function(s){var m=S.marks[s[0]]||'P';g[m].push(s[0]);
-    var c=S.calls[s[0]];if(c&&(m==='A'||m==='L'))calls.push('C: '+[s[0],c.r,c.r==='Y'?c.why:'',clean(c.note)].join('|'))});
+    var c=S.calls[s[0]];if(c&&(m==='A'||m==='L'||m==='E'))calls.push('C: '+[s[0],c.r,c.r==='Y'?c.why:'',clean(c.note)].join('|'))});
   var f=function(a){return a.length?a.join(','):'-'};
   return ['AG-ATT v1','DATE: '+S.date,'CLASS: '+S.cls,'SESSION: '+S.session,'TEACHER: '+(ls('ba_teacher')||''),'N: '+list.length,
           'P: '+f(g.P),'A: '+f(g.A),'L: '+f(g.L),'E: '+f(g.E)].concat(calls,['END']).join('\n');
